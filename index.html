@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amigo secreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#7cb6f5;--stone:#c6c6c6;--ink:#1a1a1a;--green:#2e6b22;--red:#9b2f22;--gold:#ffff55;--px:'Press Start 2P',monospace;--vt:'VT323',monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:24px/1.15 var(--vt);overflow-x:clip}
+h1,h2,h3,.px{font-family:var(--px);font-weight:400}
+.panel{width:100%;max-width:800px;margin:0 auto;background:var(--stone);border:4px solid #111;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555,8px 8px 0 rgba(0,0,0,.3);padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:22px}
+.btn{font:15px/1.3 var(--px);color:#fff;border:4px solid #000;box-shadow:inset 4px 4px 0 rgba(255,255,255,.3),inset -4px -4px 0 rgba(0,0,0,.35);padding:14px 18px;min-height:60px;cursor:pointer;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
+.btn:hover{filter:brightness(1.15)}.btn:active{transform:translateY(2px)}
+.btn:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.btn:disabled{background:#6b6b6b!important;color:#e6e6e6;cursor:not-allowed;filter:none;transform:none}
+.btn.sel{outline:4px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{position:relative;overflow:hidden;padding:64px 16px 56px}
+.cloud{position:absolute;background:#fff;opacity:.95;animation:drift linear infinite}.cloud::before{content:"";position:absolute;background:#fff;top:-22px;left:30%;width:45%;height:22px}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.sun{position:absolute;top:36px;right:12%;width:84px;height:84px;background:#fff36b;box-shadow:0 0 0 10px rgba(255,243,107,.35),0 0 0 22px rgba(255,243,107,.15);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,243,107,.4),0 0 0 30px rgba(255,243,107,.12)}}
+.snow{position:absolute;top:-12px;width:8px;height:8px;background:#fff;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(40px,110vh)}}
+.tree{position:absolute;bottom:0;transform-origin:bottom center;animation:sway 5s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(1.5deg)}}
+.bird{position:absolute;top:130px;left:-60px;animation:fly 22s linear infinite}
+@keyframes fly{to{transform:translate(120vw,-60px)}}
+.gift{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.xp{position:absolute;width:10px;height:10px;background:#a6f23a;box-shadow:0 0 0 2px #3c7a00;animation:xp 3s ease-in-out infinite;pointer-events:none}
+@keyframes xp{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-50px);opacity:0}}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:24px}
+.head>div{flex:1 1 300px;display:flex;flex-direction:column;gap:10px}
+.kicker{margin:0;font:12px/1.6 var(--px);color:var(--green)}
+h1{margin:0;font-size:clamp(24px,5vw,40px);line-height:1.2;text-shadow:3px 3px 0 #8b8b8b}
+.lead{margin:0;font-size:27px;color:#2b2b2b}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tile{background:#8b8b8b;box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tile span:first-child{font:11px var(--px)}.tile span:last-child{font-size:30px;line-height:1;color:#000}
+</style>
+<header class="sky">
+<div class="sun" aria-hidden="true"></div>
+<div class="cloud" aria-hidden="true" style="top:70px;left:0;width:170px;height:40px;animation-duration:70s;animation-delay:-20s"></div>
+<div class="cloud" aria-hidden="true" style="top:200px;left:0;width:210px;height:46px;animation-duration:95s;animation-delay:-60s"></div>
+<div class="cloud" aria-hidden="true" style="top:380px;left:0;width:130px;height:30px;animation-duration:80s;animation-delay:-5s;opacity:.8"></div>
+<svg class="bird" aria-hidden="true" viewBox="0 0 7 3" width="42" height="18" shape-rendering="crispEdges"><rect x="0" y="0" width="1" height="1" fill="#222"/><rect x="1" y="1" width="2" height="1" fill="#222"/><rect x="3" y="2" width="1" height="1" fill="#222"/><rect x="4" y="1" width="2" height="1" fill="#222"/><rect x="6" y="0" width="1" height="1" fill="#222"/></svg>
+<div id="snow" aria-hidden="true"></div>
+<svg class="tree" aria-hidden="true" viewBox="0 0 12 20" width="110" height="184" shape-rendering="crispEdges" style="left:2%"><rect width="12" height="10" fill="#3c8a2e"/><rect x="1" y="1" width="2" height="2" fill="#2d6b22"/><rect x="7" y="2" width="2" height="2" fill="#2d6b22"/><rect x="3" y="6" width="2" height="2" fill="#2d6b22"/><rect x="9" y="7" width="2" height="2" fill="#4fa83c"/><rect x="4" y="10" width="4" height="10" fill="#6b4423"/><rect x="5" y="12" width="1" height="2" fill="#4f3118"/></svg>
+<svg class="tree" aria-hidden="true" viewBox="0 0 12 20" width="90" height="150" shape-rendering="crispEdges" style="right:3%"><rect width="12" height="10" fill="#3c8a2e"/><rect x="2" y="2" width="2" height="2" fill="#2d6b22"/><rect x="8" y="1" width="2" height="2" fill="#4fa83c"/><rect x="6" y="6" width="2" height="2" fill="#2d6b22"/><rect x="4" y="10" width="4" height="10" fill="#6b4423"/></svg>
+<section class="panel" style="position:relative">
+<div class="head">
+<div style="position:relative;flex:none"><span class="xp" aria-hidden="true" style="left:4px;top:30px"></span><span class="xp" aria-hidden="true" style="left:86px;top:20px;animation-delay:1s"></span><span class="xp" aria-hidden="true" style="left:46px;top:0;animation-delay:2s"></span>
+<svg class="gift" role="img" aria-label="Regalo pixelado" viewBox="0 0 16 16" width="104" height="104" shape-rendering="crispEdges"><rect x="4" y="0" width="3" height="1" fill="#f4d03f"/><rect x="9" y="0" width="3" height="1" fill="#f4d03f"/><rect x="3" y="1" width="2" height="3" fill="#f4d03f"/><rect x="11" y="1" width="2" height="3" fill="#f4d03f"/><rect x="7" y="2" width="2" height="2" fill="#d4a017"/><rect x="0" y="4" width="16" height="3" fill="#e04a3a"/><rect x="0" y="6" width="16" height="1" fill="#a8301f"/><rect x="1" y="7" width="14" height="9" fill="#c0392b"/><rect x="1" y="15" width="14" height="1" fill="#8e2a20"/><rect x="7" y="4" width="2" height="12" fill="#f4d03f"/><rect x="8" y="4" width="1" height="12" fill="#d4a017"/></svg></div>
+<div>
+<p class="kicker">★ NUEVO EVENTO DESBLOQUEADO ★</p>
+<h1>AMIGO SECRETO</h1>
+<p class="lead">¡Estás invitado al intercambio de regalos! Inscríbete abajo y, cuando se cierren las inscripciones, gira la ruleta para descubrir a quién le regalas.</p>
+</div>
+</div>
+<div class="tiles">
+<div class="tile"><span>FECHA</span><span>Miércoles 23/12/2026</span></div>
+<div class="tile"><span>HORA</span><span>9:00 p. m.</span></div>
+<div class="tile"><span>LUGAR</span><span>Por confirmar</span></div>
+</div>
+</section>
+</header>
+
+<style>
+.ground{background-color:#79553a;background-image:linear-gradient(90deg,rgba(0,0,0,.16) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.07) 50%,transparent 50%);background-size:48px 48px,32px 32px;padding:48px 16px 64px;display:flex;flex-direction:column;gap:48px}
+.ground{position:relative;overflow:hidden}.ground>*{position:relative;z-index:1}
+.ore{position:absolute!important;z-index:0!important;width:24px;height:24px;pointer-events:none}
+.torch{position:absolute!important;z-index:0!important;width:12px;height:60px;background:#6b4423}
+.torch::before{content:"";position:absolute;top:-16px;left:-2px;width:16px;height:16px;background:#ffcc33;box-shadow:0 0 24px 10px rgba(255,180,50,.55);animation:flick .35s steps(2) infinite alternate}
+@keyframes flick{to{background:#ff8a1f;box-shadow:0 0 30px 14px rgba(255,150,40,.45)}}
+.blades{height:10px;background:linear-gradient(90deg,#5b9e32 0 8px,transparent 8px 12px,#4a8a28 12px 16px,transparent 16px 24px) 0 0/24px 10px repeat-x;margin-top:-10px;position:relative}
+.burst{position:fixed;width:10px;height:10px;pointer-events:none;z-index:50;animation:boom .9s ease-out forwards}
+@keyframes boom{to{transform:translate(var(--x),var(--y));opacity:0}}
+.grass{height:32px;background:#5b9e32;background-image:linear-gradient(90deg,rgba(0,0,0,.12) 50%,transparent 50%);background-size:24px 24px;box-shadow:inset 0 -6px 0 #3f7a22}
+h2{margin:0;font-size:clamp(15px,3vw,19px);line-height:1.5}
+label{font:11px var(--px)}
+input{width:100%;min-height:54px;background:#000;color:#fff;border:3px solid #a0a0a0;padding:8px 14px;font:28px var(--vt)}
+.row{display:flex;flex-wrap:wrap;gap:14px}.row .btn{flex:1 1 200px}
+.note{margin:0;font-size:24px;min-height:1em}
+.msg{background:#212121;color:#fff;border:4px solid #000;box-shadow:inset 0 0 0 3px #555;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.msg b{font:13px/1.5 var(--px);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.chips li{background:#8b8b8b;box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff;padding:8px 14px;font-size:26px;color:#000}
+.chips li small{font:9px var(--px);color:#0d2e08;margin-left:6px}
+.own{border:4px dashed #555;padding:16px;display:flex;flex-direction:column;gap:12px;background:#d6d6d6}
+</style>
+<div class="blades" aria-hidden="true"></div>
+<div class="grass" aria-hidden="true"></div>
+<main class="ground">
+<div id="ores" aria-hidden="true" style="position:absolute;inset:0;z-index:0"></div>
+<div class="torch" aria-hidden="true" style="top:120px;left:3%"></div>
+<div class="torch" aria-hidden="true" style="top:120px;right:3%"></div>
+<div class="torch" aria-hidden="true" style="top:900px;left:3%"></div>
+<div class="torch" aria-hidden="true" style="top:900px;right:3%"></div>
+<p id="net" class="px" role="status" style="margin:0;text-align:center;font-size:12px;color:#fff;text-shadow:2px 2px 0 #000">Conectando…</p>
+
+<section class="panel" aria-labelledby="t-form">
+<h2 id="t-form">1 · ¿VIENES AL INTERCAMBIO?</h2>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="nombre">TU NOMBRE</label>
+<input id="nombre" maxlength="30" autocomplete="name" placeholder="Escribe tu nombre…">
+</div>
+<div class="row">
+<button id="bSi" class="btn" type="button" style="background:var(--green)">SÍ, VOY</button>
+<button id="bNo" class="btn" type="button" style="background:var(--red)">NO PUEDO</button>
+</div>
+<p id="formNote" class="note" role="status" aria-live="polite"></p>
+</section>
+
+<section class="panel" aria-labelledby="t-list">
+<h2 id="t-list">2 · PARTICIPANTES <span id="count"></span></h2>
+<ul id="chips" class="chips"></ul>
+<p id="noCount" class="note" style="color:#3a3a3a"></p>
+<div id="ownerBox" class="own" hidden>
+<span class="px" style="font-size:11px">PANEL DEL ORGANIZADOR</span>
+<p id="ownerText" class="note"></p>
+<div class="row" id="ownerBtns"></div>
+</div>
+</section>
+
+<style>
+.wheelWrap{position:relative;width:min(380px,100%);margin:0 auto;aspect-ratio:1}
+#wheel{width:100%;height:100%;transition:transform 4.6s cubic-bezier(.12,.75,.1,1);display:block}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #111;z-index:2;filter:drop-shadow(0 3px 0 #ffff55)}
+.lock{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:12px 0}
+</style>
+<section class="panel" aria-labelledby="t-wheel">
+<h2 id="t-wheel">3 · RULETA DEL AMIGO SECRETO</h2>
+<div id="locked" class="lock">
+<svg aria-hidden="true" viewBox="0 0 10 12" width="80" height="96" shape-rendering="crispEdges"><rect x="2" y="0" width="6" height="1" fill="#555"/><rect x="1" y="1" width="1" height="4" fill="#555"/><rect x="8" y="1" width="1" height="4" fill="#555"/><rect x="0" y="5" width="10" height="7" fill="#f4d03f"/><rect x="0" y="11" width="10" height="1" fill="#b38f00"/><rect x="4" y="7" width="2" height="3" fill="#1a1a1a"/></svg>
+<p class="px" style="margin:0;font-size:13px;line-height:1.6">BLOQUEADA</p>
+<p class="note">Se activa cuando el organizador cierre las inscripciones. Después ya no se podrá unir nadie más.</p>
+</div>
+<div id="open" hidden style="display:flex;flex-direction:column;gap:20px">
+<p id="wheelText" class="note" style="text-align:center"></p>
+<div id="wheelArea" class="wheelWrap"><div class="ptr" aria-hidden="true"></div><svg id="wheel" viewBox="-104 -104 208 208" role="img" aria-label="Ruleta con los nombres que aún pueden salir"></svg></div>
+<div class="row" style="justify-content:center"><button id="bSpin" class="btn" type="button" style="background:var(--green);flex:0 1 320px">GIRAR RULETA</button></div>
+<div id="result" class="msg" hidden aria-live="polite"><b style="color:var(--gold)">¡LOGRO DESBLOQUEADO!</b><span>Tu amigo secreto es:</span><span id="resName" class="px" style="font-size:clamp(16px,4vw,24px);line-height:1.4;color:#fff"></span><span style="color:#ddd">Solo tú puedes ver esto. No se lo digas a nadie.</span></div>
+</div>
+</section>
+
+<section id="adminHelp" class="panel" hidden aria-labelledby="t-admin">
+<h2 id="t-admin">¿ERES EL ORGANIZADOR?</h2>
+<p class="note">Este es tu ID en este celular o navegador. Cópialo y créalo como documento en la colección <b>admins</b> de Firestore (mira el archivo LEEME). Luego recarga la página y verás el panel del organizador.</p>
+<p id="myId" class="px" style="margin:0;font-size:12px;line-height:1.6;word-break:break-all;background:#000;color:#fff;padding:12px"></p>
+<div class="row"><button id="copyId" class="btn" type="button" style="background:#3a6fd8">COPIAR MI ID</button></div>
+</section>
+<p style="margin:0;text-align:center;color:#fff;text-shadow:2px 2px 0 #2a1a0d">Cada persona gira una sola vez. Nadie puede sacarse a sí mismo, y quien ya salió no vuelve a salir.</p>
+</main>
+
+<script type="module">
+import {firebaseConfig} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {getFirestore,collection,doc,onSnapshot,setDoc,getDoc,runTransaction} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL=[['#5b9e32','#fff'],['#866043','#fff'],['#e0e0e0','#1a1a1a'],['#4fd1c5','#1a1a1a'],['#f4d03f','#1a1a1a'],['#9b2f22','#fff'],['#3a6fd8','#fff'],['#b8945f','#1a1a1a']];
+const S={rsvp:new Map(),spun:new Set(),taken:new Set(),closed:false,mine:null,loaded:false};
+let fs=null,me=null,owner=false,busy=false,rot=0,drawn='',confirmClose=false,nameFilled=false;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const inp=$('#nombre'),fn=$('#formNote');
+const errMsg=e=>e&&e.code==='permission-denied'?'No se permitió guardar. Puede que las inscripciones ya estén cerradas.':(e&&e.code==='unavailable'?'Sin conexión. Revisa tus datos o wifi.':'No se pudo guardar. Inténtalo de nuevo.');
+
+function si(){return [...S.rsvp].filter(([,v])=>v&&v.answer==='si').map(([id,v])=>({id,name:String(v.name||'Sin nombre')})).sort((a,b)=>a.name.localeCompare(b.name,'es'))}
+
+function cands(){
+  const ps=si();
+  const pool=ps.filter(p=>!S.taken.has(p.id));
+  const U=ps.filter(p=>!S.spun.has(p.id)&&p.id!==me).map(p=>p.id);
+  return pool.filter(p=>{
+    if(p.id===me) return false;
+    const rest=pool.filter(q=>q.id!==p.id).map(q=>q.id);
+    return !(U.length===1&&rest.length===1&&rest[0]===U[0]);
+  });
+}
+
+function render(){
+  const mineR=S.rsvp.get(me);
+  if(!nameFilled&&mineR&&document.activeElement!==inp){inp.value=mineR.name||'';nameFilled=true}
+  $('#bSi').classList.toggle('sel',mineR?.answer==='si');
+  $('#bNo').classList.toggle('sel',mineR?.answer==='no');
+  $('#bSi').setAttribute('aria-pressed',mineR?.answer==='si');
+  $('#bNo').setAttribute('aria-pressed',mineR?.answer==='no');
+  $('#bSi').disabled=$('#bNo').disabled=inp.disabled=S.closed||!fs;
+  if(S.closed) fn.textContent=mineR?.answer==='si'?'Inscripciones cerradas. Ya estás dentro: baja a la ruleta.':'Las inscripciones ya están cerradas.';
+  else if(!fn.dataset.busy) fn.textContent=mineR?(mineR.answer==='si'?'Estás inscrito. Puedes cambiar tu respuesta hasta que se cierren las inscripciones.':'Marcaste que no puedes ir. Si cambias de opinión, toca «Sí, voy».'):'';
+
+  const ps=si();
+  $('#count').textContent='('+ps.length+')';
+  $('#chips').innerHTML=ps.length?ps.map(p=>`<li>${esc(p.name)}${p.id===me?' <small>TÚ</small>':''}${S.closed&&S.spun.has(p.id)?' <small>YA GIRÓ</small>':''}</li>`).join(''):'<li style="background:none;box-shadow:none;padding:0">Todavía no hay inscritos.</li>';
+  const nos=[...S.rsvp.values()].filter(v=>v&&v.answer==='no').length;
+  $('#noCount').textContent=nos?nos+(nos===1?' persona dijo que no puede ir.':' personas dijeron que no pueden ir.'):'';
+
+  const ob=$('#ownerBox');ob.hidden=!owner;
+  if(owner){
+    const bx=$('#ownerBtns');
+    if(!S.closed){
+      if(confirmClose){$('#ownerText').textContent='¿Seguro? Nadie más podrá inscribirse y se activará la ruleta.';bx.innerHTML='<button class="btn" id="oYes" style="background:var(--green)">SÍ, CERRAR</button><button class="btn" id="oNo" style="background:#555">CANCELAR</button>'}
+      else{$('#ownerText').textContent=ps.length<3?'Hacen falta al menos 3 inscritos para sortear.':'Cuando estén todos, cierra las inscripciones para activar la ruleta.';bx.innerHTML='<button class="btn" id="oClose" style="background:var(--red)">CERRAR INSCRIPCIONES</button>';$('#oClose').disabled=ps.length<3}
+    }else if(S.spun.size===0){$('#ownerText').textContent='Inscripciones cerradas. Mientras nadie haya girado, puedes reabrirlas.';bx.innerHTML='<button class="btn" id="oOpen" style="background:#555">REABRIR INSCRIPCIONES</button>'}
+    else{$('#ownerText').textContent='Sorteo en curso: '+S.spun.size+' de '+ps.length+' ya giraron.';bx.innerHTML=''}
+  }
+
+  $('#locked').hidden=S.closed;$('#open').hidden=!S.closed;
+  $('#open').style.display=S.closed?'flex':'none';
+  if(!S.closed||busy) return;
+  const res=$('#result'),sp=$('#bSpin'),wa=$('#wheelArea'),wt=$('#wheelText');
+  if(S.mine){res.hidden=false;$('#resName').textContent=String(S.mine.name||'');sp.hidden=true;wa.hidden=true;wt.textContent='Ya giraste la ruleta.';return}
+  res.hidden=true;
+  if(S.spun.has(me)){sp.hidden=true;wa.hidden=true;wt.textContent='Ya giraste desde otro celular o navegador. Tu resultado quedó guardado allí.';return}
+  const isP=ps.some(p=>p.id===me);
+  if(!isP){sp.hidden=true;wa.hidden=true;wt.textContent='Solo quienes confirmaron con «Sí, voy» pueden girar.';return}
+  const c=cands();
+  if(!c.length){sp.hidden=true;wa.hidden=true;wt.textContent='No quedan nombres disponibles para ti. Avísale al organizador.';return}
+  wa.hidden=false;sp.hidden=false;sp.disabled=false;
+  wt.textContent='Quedan '+c.length+(c.length===1?' nombre posible':' nombres posibles')+' para ti. ¡Gira!';
+  draw(c);
+}
+
+function pt(d,r){const a=d*Math.PI/180;return (r*Math.sin(a)).toFixed(2)+' '+(-r*Math.cos(a)).toFixed(2)}
+function draw(c){
+  const key=c.map(p=>p.id).join(',');if(key===drawn)return;drawn=key;
+  const n=c.length,a=360/n,fs2=n<=6?13:n<=10?10:8;
+  let h='<circle r="103" fill="#111"/>';
+  c.forEach((p,i)=>{
+    const [bg,fg]=COL[i%COL.length],s=i*a,e=s+a,m=s+a/2;
+    h+=n===1?`<circle r="98" fill="${bg}"/>`:`<path d="M0 0 L${pt(s,98)} A98 98 0 ${a>180?1:0} 1 ${pt(e,98)} Z" fill="${bg}" stroke="#111" stroke-width="1.5"/>`;
+    const nm=p.name.length>11?p.name.slice(0,10)+'…':p.name;
+    h+=`<text transform="rotate(${(m-90).toFixed(2)}) translate(58 0)" text-anchor="middle" dominant-baseline="middle" fill="${fg}" font-family="VT323, monospace" font-size="${fs2+6}">${esc(nm)}</text>`;
+  });
+  h+='<rect x="-12" y="-12" width="24" height="24" fill="#c6c6c6" stroke="#111" stroke-width="3"/>';
+  $('#wheel').innerHTML=h;
+}
+
+async function answer(a){
+  if(!fs)return;
+  const name=inp.value.trim().slice(0,30);
+  if(!name){fn.textContent='Primero escribe tu nombre.';inp.focus();return}
+  fn.dataset.busy='1';fn.textContent='Guardando…';
+  try{await setDoc(doc(fs,'rsvp',me),{name,answer:a});fn.textContent=a==='si'?'¡Listo, '+name+'! Quedaste inscrito.':'Respuesta guardada. ¡Te vamos a extrañar!'}
+  catch(e){fn.textContent=errMsg(e)}
+  setTimeout(()=>{delete fn.dataset.busy},2500);
+}
+
+async function setClosed(v){
+  try{await setDoc(doc(fs,'config','state'),{closed:v})}catch(e){$('#ownerText').textContent=errMsg(e)}
+  confirmClose=false;render();
+}
+
+async function spin(){
+  if(busy||!fs)return;busy=true;
+  const sp=$('#bSpin');sp.disabled=true;$('#wheelText').textContent='Girando…';
+  const tried=new Set();let pick=null;
+  try{
+    for(let k=0;k<6&&!pick;k++){
+      const c=cands().filter(p=>!tried.has(p.id));if(!c.length)break;
+      const p=c[Math.floor(Math.random()*c.length)];tried.add(p.id);
+      const ok=await runTransaction(fs,async tx=>{
+        const tRef=doc(fs,'taken',p.id),sRef=doc(fs,'spun',me);
+        const t=await tx.get(tRef),s=await tx.get(sRef);
+        if(s.exists())throw {code:'ya'};
+        if(t.exists())return false;
+        tx.set(tRef,{t:true});tx.set(sRef,{t:true});tx.set(doc(fs,'draws',me),{id:p.id,name:p.name});
+        return true;
+      });
+      if(ok)pick=p;
+    }
+  }catch(e){busy=false;$('#wheelText').textContent=e&&e.code==='ya'?'Ya habías girado.':errMsg(e);sp.disabled=false;render();return}
+  if(!pick){busy=false;$('#wheelText').textContent='Alguien giró al mismo tiempo. Intenta otra vez.';drawn='';render();return}
+  const c=cands();if(!c.some(p=>p.id===pick.id))c.push(pick);
+  drawn='';draw(c);
+  const i=c.findIndex(p=>p.id===pick.id),a=360/c.length,m=i*a+a/2+(Math.random()-.5)*a*.6;
+  const w=$('#wheel');w.style.transition='none';rot=rot%360;w.style.transform=`rotate(${rot}deg)`;void w.getBoundingClientRect();w.style.transition='';
+  const target=((-m%360)+360)%360,delta=((target-rot)%360+360)%360;
+  rot+=360*6+delta;w.style.transform=`rotate(${rot}deg)`;
+  setTimeout(()=>{busy=false;S.mine=S.mine||{id:pick.id,name:pick.name};render();burst($('#result'),['#ffff55','#a6f23a','#e04a3a','#5ee6ff','#fff'])},RM?50:4800);
+}
+
+{
+  let h='';for(let i=0;i<(RM?0:36);i++)h+=`<span class="snow" style="left:${(Math.random()*100).toFixed(1)}%;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*14).toFixed(1)}s;opacity:${(.5+Math.random()*.5).toFixed(2)}"></span>`;
+  $('#snow').innerHTML=h;
+  const OC=[['#5ee6ff','#1a7f99'],['#f4d03f','#a37c00'],['#222','#000'],['#e04a3a','#7a1a10'],['#4be37a','#14702e']];
+  let o='';for(let i=0;i<26;i++){const [a,b]=OC[i%OC.length];o+=`<span class="ore" style="left:${(Math.random()*96).toFixed(1)}%;top:${(Math.random()*96).toFixed(1)}%;background:linear-gradient(90deg,${a} 0 8px,transparent 8px 16px,${a} 16px) 0 0/24px 8px,linear-gradient(90deg,transparent 0 8px,${b} 8px 16px,transparent 16px) 0 8px/24px 8px no-repeat"></span>`}
+  $('#ores').innerHTML=o;
+}
+function burst(el,cols){
+  if(RM)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<24;i++){const s=document.createElement('span');s.className='burst';s.style.left=cx+'px';s.style.top=cy+'px';s.style.background=cols[i%cols.length];const a=Math.random()*Math.PI*2,d=60+Math.random()*120;s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
+}
+
+$('#bSi').addEventListener('click',e=>{if(inp.value.trim()&&fs)burst(e.currentTarget,['#a6f23a','#f4d03f','#5ee6ff','#fff']);answer('si')});
+$('#bNo').addEventListener('click',()=>answer('no'));
+$('#bSpin').addEventListener('click',spin);
+$('#ownerBtns').addEventListener('click',e=>{
+  const id=e.target.closest('button')?.id;
+  if(id==='oClose'){confirmClose=true;render()}
+  else if(id==='oNo'){confirmClose=false;render()}
+  else if(id==='oYes')setClosed(true);
+  else if(id==='oOpen')setClosed(false);
+});
+$('#copyId').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(me||'');$('#copyId').textContent='COPIADO'}catch(_){$('#copyId').textContent='CÓPIALO A MANO'}});
+function showAdminHelp(){$('#adminHelp').hidden=location.hash!=='#organizador'||owner}
+addEventListener('hashchange',showAdminHelp);
+
+render();
+const t=setTimeout(()=>{if(!S.loaded)$('#net').textContent='Aún no se puede conectar. Revisa tu conexión.'},10000);
+try{
+  if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PEGA')){throw new Error('config')}
+  const app=initializeApp(firebaseConfig);const auth=getAuth(app);fs=getFirestore(app);
+  onAuthStateChanged(auth,async u=>{
+    if(!u){try{await signInAnonymously(auth)}catch(e){clearTimeout(t);$('#net').textContent='No se pudo entrar. Activa el acceso anónimo en Firebase.'}return}
+    if(me)return;me=u.uid;$('#myId').textContent=me;
+    try{owner=(await getDoc(doc(fs,'admins',me))).exists()}catch(_){owner=false}
+    showAdminHelp();
+    const ok=()=>{if(!S.loaded){S.loaded=true;clearTimeout(t);$('#net').textContent=''}};
+    const bad=e=>{clearTimeout(t);$('#net').textContent=e&&e.code==='permission-denied'?'Las reglas de Firestore no están publicadas todavía.':'Se perdió la conexión. Recarga la página.'};
+    onSnapshot(collection(fs,'rsvp'),s=>{S.rsvp=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)ok();render()},bad);
+    onSnapshot(collection(fs,'spun'),s=>{S.spun=new Set(s.docs.map(d=>d.id));render()},bad);
+    onSnapshot(collection(fs,'taken'),s=>{S.taken=new Set(s.docs.map(d=>d.id));render()},bad);
+    onSnapshot(doc(fs,'config','state'),s=>{S.closed=!!(s.exists()&&s.data().closed);render()},bad);
+    onSnapshot(doc(fs,'draws',me),s=>{if(s.exists())S.mine=s.data();render()},bad);
+    render();
+  });
+}catch(e){clearTimeout(t);fs=null;$('#net').textContent='Falta pegar la configuración de Firebase en config.js.';render()}
+</script>
+
+</body>
+</html>
